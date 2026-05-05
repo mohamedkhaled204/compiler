@@ -16,15 +16,20 @@ export async function compile(inputDir, outputDir, options = {}) {
 
     const ast = parseFile(code);
     const transformed = transform(ast);
+    const components = transformed.components ?? transformed;
+    const hooksUsed = Array.isArray(transformed.hooksUsed)
+      ? transformed.hooksUsed
+      : collectHooksFromComponents(components);
     const css = options.tailwindConfig
       ? await buildTailwindCSS({
           configPath: options.tailwindConfig,
           contentFiles: [fullPath],
         })
       : "";
-    const output = generateCode(transformed, relPath, {
+    const output = generateCode(components, relPath, {
       css,
       styleId: css ? createStyleId(relPath) : null,
+      hooksUsed,
     });
 
     const outFile = path
@@ -59,4 +64,14 @@ async function collectInputFiles(dir) {
 
 function createStyleId(relPath) {
   return `tw-${relPath.replace(/[^a-zA-Z0-9-_]/g, "-")}`;
+}
+
+function collectHooksFromComponents(components) {
+  const hooks = new Set();
+  if (!components) return [];
+  for (const comp of components) {
+    if (!comp || !Array.isArray(comp.hooksUsed)) continue;
+    for (const hook of comp.hooksUsed) hooks.add(hook);
+  }
+  return Array.from(hooks);
 }
