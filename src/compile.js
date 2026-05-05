@@ -30,6 +30,8 @@ export async function compile(inputDir, outputDir, options = {}) {
       css,
       styleId: css ? createStyleId(relPath) : null,
       hooksUsed,
+      webComponent: options.webComponent,
+      webComponentTag: options.webComponentTag ?? null,
     });
 
     const outFile = path

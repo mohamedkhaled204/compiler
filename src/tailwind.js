@@ -43,7 +43,9 @@ export async function buildTailwindCSS({ configPath, contentFiles }) {
   await fs.writeFile(tempFile, rawContent.join("\n"));
 
   try {
-    const tailwindInput = `@config "${resolvedConfigPath}";\n@source "${tempFile}";\n${TAILWIND_INPUT}`;
+    const configForCss = toCssPath(resolvedConfigPath);
+    const sourceForCss = toCssPath(tempFile);
+    const tailwindInput = `@config "${configForCss}";\n@source "${sourceForCss}";\n${TAILWIND_INPUT}`;
     const pluginOptions = useTailwindPostcss
       ? {}
       : { config: resolvedConfigPath };
@@ -57,6 +59,10 @@ export async function buildTailwindCSS({ configPath, contentFiles }) {
   } finally {
     await fs.remove(tempFile);
   }
+}
+
+function toCssPath(value) {
+  return String(value).replace(/\\/g, "/").replace(/"/g, "\\\"");
 }
 
 function loadModule(requireFromConfig, moduleName) {
